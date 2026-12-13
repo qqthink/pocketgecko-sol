@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PocketGecko SOL</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup-shell">
+    <header class="ext-header">
+      <div class="ext-brand">
+        <span class="ext-logo">PG</span>
+        <div>
+          <strong>PocketGecko <span>SOL</span></strong>
+          <small>Live CoinGecko + Solana RPC</small>
+        </div>
+      </div>
+      <div class="ext-sol-pill">
+        <span>SOL</span>
+        <strong id="extSolPrice">—</strong>
+        <em id="extSolChg">—</em>
+      </div>
+    </header>
+
+    <div class="ext-gas-strip">
+      <span>Transfer Fee: <strong id="extGasSend">—</strong></span>
+      <span>1 Empty Acct Rent: <strong id="extGasRent">—</strong></span>
+    </div>
+
+    <form class="ext-search" id="extForm">
+      <input
+        type="text"
+        id="extWalletInput"
+        placeholder="Paste Solana wallet address…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button type="submit" id="extScanBtn">X-Ray</button>
+    </form>
+
+    <div class="ext-presets">
+      <button type="button" class="ext-chip" data-addr="vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg">Starter</button>
+      <button type="button" class="ext-chip" data-addr="CuieVDEDtLo7FypA9SbLM9saXFdb1dsshEkyErMqkRQq">Rent Goldmine</button>
+      <button type="button" class="ext-chip" data-addr="86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY">toly.sol</button>
+    </div>
+
+    <div id="extError" class="ext-error hidden"></div>
+    <div id="extLoading" class="ext-loading hidden">
+      <span class="ext-spinner"></span>
+      <span>Scanning Solana Mainnet + CoinGecko DEX…</span>
+    </div>
+
+    <section id="extResult" class="ext-result hidden">
+      <div class="ext-hero">
+        <span class="ext-eyebrow">LIVE REAL NET WORTH</span>
+        <div class="ext-networth" id="extNetWorth">$0.00</div>
+        <div class="ext-subrow">
+          <span id="extSolBal">0 SOL</span>
+          <span id="extTokenSummary">0 SPL tokens</span>
+        </div>
+      </div>
+
+      <div class="ext-stats-3">
+        <div class="ext-stat stat-violet">
+          <small>Long-Tail</small>
+          <strong id="extLongTail">$0.00</strong>
+        </div>
+        <div class="ext-stat stat-emerald">
+          <small>Reclaim Rent</small>
+          <strong id="extRentSol">0 SOL</strong>
+        </div>
+        <div class="ext-stat stat-rose">
+          <small>Spam Shield</small>
+          <strong id="extSpamCount">0</strong>
+        </div>
+      </div>
+
+      <div class="ext-list-head">
+        <strong>Top Enriched Holdings</strong>
+        <small id="extRentNote"></small>
+      </div>
+      <div id="extHoldingsList" class="ext-holdings-list"></div>
+
+      <div class="ext-footer-actions">
+        <button type="button" class="ext-btn-primary" id="extCopyBlinkBtn">Copy Blink Link</button>
+        <button type="button" class="ext-btn-outline" id="extOpenWebBtn">Full Dashboard ↗</button>
+      </div>
+    </section>
+
+    <div id="extToast" class="ext-toast hidden"></div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

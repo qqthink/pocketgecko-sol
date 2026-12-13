@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PocketGecko SOL — Everyday Solana Wallet X-Ray, Rent Reclaimer &amp; Blinks</title>
+  <meta name="description" content="Uncover hidden long-tail SPL token values, filter zero-liquidity spam, reclaim locked SOL rent, and share live Solana Blink cards — powered 100% by CoinGecko &amp; Solana Mainnet data." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- Top Everyday Live Ticker & Navigation -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-logo" aria-hidden="true">PG</span>
+        <span class="brand-text">
+          <strong>PocketGecko <span class="brand-sol">SOL</span></strong>
+          <small>Consumer Wallet Companion</small>
+        </span>
+      </a>
+
+      <div class="live-ticker" id="liveTicker" aria-label="Live Solana market and gas prices">
+        <div class="ticker-pill">
+          <span class="live-dot"></span>
+          <span class="ticker-label">SOL</span>
+          <strong id="tickSolPrice">—</strong>
+          <span class="delta-pill" id="tickSolChange">—</span>
+        </div>
+        <div class="ticker-pill hide-sm">
+          <span class="ticker-label">USDC</span>
+          <strong id="tickUsdcPrice">$1.00</strong>
+        </div>
+        <div class="ticker-pill hide-md">
+          <span class="ticker-label">Transfer Fee</span>
+          <strong id="tickTransferUsd">—</strong>
+        </div>
+        <div class="ticker-pill hide-lg">
+          <span class="ticker-label">Swap Fee</span>
+          <strong id="tickSwapUsd">—</strong>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <a class="btn btn-ghost btn-sm" href="#token-xray">Token X-Ray</a>
+        <button class="btn btn-outline btn-sm" id="openExtModalBtn" type="button">
+          Chrome Extension
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Hero Search + 1-Click Public Wallet Presets -->
+    <section class="hero-card">
+      <div class="hero-badge-row">
+        <span class="pill pill-emerald">100% Live CoinGecko + GeckoTerminal + Solana RPC</span>
+        <span class="pill pill-violet">Read-Only · Zero Sign-In Needed</span>
+      </div>
+      <h1 class="hero-title">See what your Solana wallet is <span>actually</span> worth.</h1>
+      <p class="hero-subtitle">
+        Uncover hidden long-tail SPL tokens other wallets show as <strong>$0</strong>, filter zero-liquidity spam airdrops,
+        calculate exact reclaimable SOL rent, and share a live <strong>Solana Blink Card</strong> in one click.
+      </p>
+
+      <form class="search-form" id="walletForm">
+        <div class="search-input-wrap">
+          <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            id="walletInput"
+            placeholder="Paste any Solana wallet address (e.g. 86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY)"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Solana wallet address"
+          />
+          <button type="submit" class="btn btn-primary" id="scanBtn">
+            X-Ray Wallet
+          </button>
+        </div>
+      </form>
+
+      <div class="presets-wrap">
+        <span class="presets-label">Try live Mainnet wallets:</span>
+        <div class="presets-grid" id="presetsGrid"></div>
+      </div>
+
+      <div class="status-banner hidden" id="statusBanner" role="status"></div>
+    </section>
+
+    <!-- Main Wallet X-Ray Dashboard -->
+    <section id="dashboardSection" class="dashboard-section">
+      <!-- Loading Skeleton -->
+      <div id="loadingCard" class="card loading-card hidden">
+        <div class="spinner"></div>
+        <div>
+          <strong id="loadingTitle">Scanning Solana Mainnet &amp; CoinGecko Onchain DEX pools…</strong>
+          <p class="muted-text">Fetching live SOL balance, SPL &amp; Token-2022 accounts, DEX liquidity, and empty rent accounts.</p>
+        </div>
+      </div>
+
+      <!-- Summary Cards Grid -->
+      <div id="walletContent" class="hidden">
+        <div class="summary-grid">
+          <!-- Hero Portfolio Net Worth -->
+          <article class="card portfolio-hero">
+            <div class="portfolio-top">
+              <div>
+                <span class="eyebrow">LIVE REAL NET WORTH</span>
+                <div class="wallet-addr-chip">
+                  <span class="mono" id="resAddress">—</span>
+                  <button class="icon-btn" id="copyAddrBtn" type="button" title="Copy wallet address">Copy</button>
+                  <a class="icon-btn" id="solscanLink" target="_blank" rel="noopener noreferrer">Solscan ↗</a>
+                </div>
+              </div>
+              <div class="hygiene-ring" id="hygieneRing" title="Consumer Wallet Hygiene Score">
+                <span class="hygiene-score" id="resHealthScore">—</span>
+                <small>Hygiene</small>
+              </div>
+            </div>
+
+            <div class="networth-row">
+              <div class="networth-value" id="resNetWorth">$0.00</div>
+              <span class="delta-pill delta-lg" id="resPortfolioChange">—</span>
+            </div>
+
+            <div class="split-bar-wrap">
+              <div class="split-bar">
+                <div class="split-bar-sol" id="barSol" style="width: 50%"></div>
+                <div class="split-bar-spl" id="barSpl" style="width: 50%"></div>
+              </div>
+              <div class="split-legend">
+                <span><i class="dot dot-sol"></i> Native SOL: <strong id="resSolSplit">—</strong></span>
+                <span><i class="dot dot-spl"></i> SPL Tokens: <strong id="resSplSplit">—</strong></span>
+              </div>
+            </div>
+
+            <div class="hero-card-actions">
+              <button class="btn btn-primary btn-sm" id="shareBlinkJumpBtn" type="button">
+                Share Live Blink Card
+              </button>
+              <button class="btn btn-outline btn-sm" id="refreshWalletBtn" type="button">
+                Refresh Live Data
+              </button>
+              <span class="scan-meta" id="resScanMeta">—</span>
+            </div>
+          </article>
+
+          <!-- Metric 1: Hidden Long-Tail Discovery -->
+          <article class="card metric-card metric-violet">
+            <span class="eyebrow">LONG-TAIL VALUE UNCOVERED</span>
+            <div class="metric-big" id="resLongTailVal">$0.00</div>
+            <p class="metric-desc" id="resLongTailDesc">Priced live via CoinGecko Onchain DEX pools</p>
+            <button class="text-action" id="filterLongTailBtn" type="button">Inspect long-tail tokens →</button>
+          </article>
+
+          <!-- Metric 2: Reclaimable SOL Rent -->
+          <article class="card metric-card metric-emerald">
+            <span class="eyebrow">RECLAIMABLE SOL RENT</span>
+            <div class="metric-big" id="resRentSol">0.0000 SOL</div>
+            <p class="metric-desc" id="resRentDesc">0 empty token accounts ($0.00)</p>
+            <button class="text-action" id="filterRentBtn" type="button">See empty accounts →</button>
+          </article>
+
+          <!-- Metric 3: Spam & Dust Shield -->
+          <article class="card metric-card metric-rose">
+            <span class="eyebrow">SPAM &amp; DUST SHIELD</span>
+            <div class="metric-big" id="resSpamCount">0 filtered</div>
+            <p class="metric-desc" id="resSpamDesc">Zero-liquidity airdrops excluded from net worth</p>
+            <button class="text-action" id="filterSpamBtn" type="button">Review filtered tokens →</button>
+          </article>
+        </div>
+
+        <!-- Plain-English Consumer Insights -->
+        <div class="insights-grid" id="insightsGrid"></div>
+
+        <!-- Holdings & Empty Rent Explorer -->
+        <section class="card holdings-card">
+          <div class="holdings-header">
+            <div>
+              <h2>Wallet Holdings &amp; Consumer Safety Breakdown</h2>
+              <p class="muted-text" id="holdingsSubtext">Every balance cross-checked live against CoinGecko &amp; Solana DEX liquidity.</p>
+            </div>
+            <div class="holdings-controls">
+              <input
+                type="search"
+                id="tokenFilterInput"
+                class="input-sm"
+                placeholder="Filter symbol or mint…"
+                aria-label="Filter holdings"
+              />
+              <select id="sortSelect" class="select-sm" aria-label="Sort holdings">
+                <option value="value">Sort: USD Value</option>
+                <option value="liquidity">Sort: DEX Liquidity</option>
+                <option value="change">Sort: 24h Change</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="tabs-row" id="categoryTabs" role="tablist"></div>
+
+          <div id="holdingsTableWrap" class="table-wrap"></div>
+          <div id="emptyRentWrap" class="hidden"></div>
+          <div id="nftsWrap" class="hidden"></div>
+        </section>
+
+        <!-- Everyday Utilities Row: Split Converter + Live Blink Card Studio -->
+        <div class="utilities-grid">
+          <!-- Everyday Solana Gas & Payment Converter -->
+          <article class="card utility-card">
+            <div class="utility-head">
+              <div>
+                <span class="eyebrow">EVERYDAY SOLANA PAYMENTS</span>
+                <h3>Live USD ↔ SOL / USDC &amp; Gas Meter</h3>
+              </div>
+              <span class="pill pill-emerald">Live CoinGecko Rate</span>
+            </div>
+
+            <div class="converter-box">
+              <label for="usdAmountInput" class="converter-label">Splitting dinner, paying a friend, or checking gas?</label>
+              <div class="converter-input-row">
+                <span class="currency-prefix">$</span>
+                <input type="number" id="usdAmountInput" value="25" min="0" step="1" />
+                <div class="quick-amts">
+                  <button type="button" class="chip-btn" data-usd="5">$5</button>
+                  <button type="button" class="chip-btn" data-usd="25">$25</button>
+                  <button type="button" class="chip-btn" data-usd="100">$100</button>
+                </div>
+              </div>
+
+              <div class="converter-outputs">
+                <div class="conv-out">
+                  <span>In Native SOL</span>
+                  <strong class="mono" id="convSolOut">—</strong>
+                </div>
+                <div class="conv-out">
+                  <span>In USDC</span>
+                  <strong class="mono" id="convUsdcOut">—</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="gas-cards">
+              <div class="gas-item">
+                <small>Standard SOL Send</small>
+                <strong id="gasSendUsd">—</strong>
+                <span class="mono" id="gasSendSol">0.000005 SOL</span>
+              </div>
+              <div class="gas-item">
+                <small>Fast DEX Swap (p75)</small>
+                <strong id="gasSwapUsd">—</strong>
+                <span class="mono" id="gasSwapSol">—</span>
+              </div>
+              <div class="gas-item">
+                <small>New Token Acct Rent</small>
+                <strong id="gasRentUsd">—</strong>
+                <span class="mono" id="gasRentSol">0.002039 SOL</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Live Solana Blink Card Studio -->
+          <article class="card utility-card" id="blinkStudio">
+            <div class="utility-head">
+              <div>
+                <span class="eyebrow">SOLANA ACTIONS v2.2 · BLINKS</span>
+                <h3>Shareable Live Wallet Blink Card</h3>
+              </div>
+              <span class="pill pill-violet">Spec-Compliant</span>
+            </div>
+
+            <div class="blink-preview-layout">
+              <div class="blink-svg-frame">
+                <img id="blinkCardImg" alt="Live PocketGecko Solana Blink Card preview" />
+              </div>
+              <div class="blink-controls">
+                <p class="muted-text">
+                  Share this live card in X/Twitter, Discord, or any Solana Blink client. It exposes standard
+                  <code>/actions.json</code> and builds a real zero-SOL Mainnet Memo transaction!
+                </p>
+
+                <div class="blink-url-box">
+                  <label>Action Endpoint URL</label>
+                  <code id="blinkActionUrl">—</code>
+                </div>
+
+                <div class="blink-btn-stack">
+                  <button class="btn btn-primary btn-sm" id="copyBlinkUrlBtn" type="button">Copy solana-action: Link</button>
+                  <button class="btn btn-outline btn-sm" id="copyDialUrlBtn" type="button">Copy dial.to Blink URL</button>
+                  <button class="btn btn-ghost btn-sm" id="testBlinkPostBtn" type="button">Test Live POST Tx Builder</button>
+                  <button class="btn btn-ghost btn-sm" id="toggleBlinkJsonBtn" type="button">Inspect Live Action JSON</button>
+                </div>
+
+                <pre id="blinkJsonOutput" class="code-box hidden"></pre>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Single Long-Tail Token X-Ray + Live Trending Solana Long-Tail Strip -->
+    <section class="card token-xray-section" id="token-xray">
+      <div class="utility-head">
+        <div>
+          <span class="eyebrow">LONG-TAIL TOKEN SAFETY CHECK</span>
+          <h2>Instant Solana SPL Token X-Ray &amp; Blink</h2>
+          <p class="muted-text">Paste any Solana token mint address (or click a live trending token below) for real-time CoinGecko Onchain pricing &amp; safety grade.</p>
+        </div>
+        <span class="pill pill-emerald">Live GeckoTerminal DEX Feed</span>
+      </div>
+
+      <form class="token-search-row" id="tokenForm">
+        <input
+          type="text"
+          id="tokenMintInput"
+          placeholder="Paste SPL token mint (e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263 for BONK)"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button type="submit" class="btn btn-primary" id="tokenScanBtn">Check Token Safety</button>
+      </form>
+
+      <div id="tokenXRayResult" class="token-result-box hidden"></div>
+
+      <div class="trending-block">
+        <div class="trending-head">
+          <h3>Trending Live on Solana DEXs</h3>
+          <span class="muted-text">Click any token to run an instant Consumer Safety X-Ray</span>
+        </div>
+        <div class="trending-grid" id="trendingGrid">
+          <div class="muted-text">Loading live trending Solana pools from CoinGecko Onchain…</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>PocketGecko SOL</strong> · Built for <em>Long Tail: A CoinGecko API Hackathon on Solana</em> (Track 2: Consumer Apps)
+      </div>
+      <div class="footer-links">
+        <a href="/actions.json" target="_blank">/actions.json</a>
+        <a href="/api/health" target="_blank">/api/health</a>
+        <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">CoinGecko API</a>
+        <a href="https://www.geckoterminal.com/solana/pools" target="_blank" rel="noopener noreferrer">GeckoTerminal Solana</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Chrome Extension Load Guide Modal -->
+  <div class="modal-backdrop hidden" id="extModal" role="dialog" aria-modal="true" aria-labelledby="extModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">MANIFEST V3 CHROME EXTENSION</span>
+          <h3 id="extModalTitle">Load PocketGecko SOL in Chrome (10 Seconds)</h3>
+        </div>
+        <button class="icon-btn" id="closeExtModalBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="muted-text">
+        The included <code>extension/</code> folder is a <strong>100% standalone Manifest V3 Chrome extension</strong> that talks directly
+        to live CoinGecko API, GeckoTerminal Solana DEX API, and Solana Mainnet RPC — no backend required!
+      </p>
+      <ol class="steps-list">
+        <li>Open <code>chrome://extensions</code> in Google Chrome, Brave, or Arc.</li>
+        <li>Toggle <strong>Developer mode</strong> ON (top-right corner).</li>
+        <li>Click <strong>Load unpacked</strong> and select the <code>extension/</code> folder inside this repository.</li>
+        <li>Pin <strong>PocketGecko SOL</strong> to your toolbar, paste any Solana wallet, and see live net worth, hidden long-tail value, dust filter, and reclaimable SOL rent right in your browser!</li>
+      </ol>
+      <div class="modal-footer">
+        <button class="btn btn-primary btn-sm" id="closeExtModalBtn2" type="button">Got It!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

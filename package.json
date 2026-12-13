@@ -1,0 +1,28 @@
+{
+  "name": "pocketgecko-sol",
+  "version": "1.0.0",
+  "description": "PocketGecko SOL — Consumer Solana Wallet Companion, Long-Tail Token X-Ray, SOL Rent Reclaimer, Manifest V3 Chrome Extension & Live Solana Blinks powered by CoinGecko & GeckoTerminal APIs.",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/api.test.js"
+  },
+  "keywords": [
+    "solana",
+    "coingecko",
+    "geckoterminal",
+    "wallet",
+    "blinks",
+    "solana-actions",
+    "chrome-extension",
+    "consumer-app"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@solana/web3.js": "^1.98.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "PocketGecko SOL — Solana Wallet X-Ray",
+  "short_name": "PocketGecko",
+  "version": "1.0.0",
+  "description": "Everyday Solana wallet companion: uncover hidden long-tail SPL token values, filter zero-liquidity spam, and estimate reclaimable SOL rent using live CoinGecko & GeckoTerminal data.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://api.coingecko.com/*",
+    "https://api.geckoterminal.com/*",
+    "https://api.mainnet-beta.solana.com/*",
+    "http://localhost:3040/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "PocketGecko SOL — Live Wallet X-Ray",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  }
+}
